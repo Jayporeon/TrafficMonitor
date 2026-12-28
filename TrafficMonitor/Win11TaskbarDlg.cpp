@@ -97,10 +97,12 @@ void CWin11TaskbarDlg::AdjustTaskbarWndPos(bool force_adjust)
             //紧贴FluentFlyout任务栏组件的右侧，但不遮挡开始按钮
             else if (fluent_flyout_right > 0)
             {
-                int x_pos = fluent_flyout_right + DPI(4);
+                //水平偏移会在下面统一加上，这里先计入再限制范围，避免设置了偏移量时遮挡开始按钮
+                const int offset = DPI(theApp.m_taskbar_data.window_offset_left);
+                int x_pos = fluent_flyout_right + DPI(4) + offset;
                 if (m_rcStart.left > 0)
                     x_pos = max(2, min(x_pos, m_rcStart.left - m_rect.Width() - 2));
-                m_rect.MoveToX(x_pos);
+                m_rect.MoveToX(x_pos - offset);
             }
             //靠近最左侧
             else

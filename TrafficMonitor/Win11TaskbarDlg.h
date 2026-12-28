@@ -12,7 +12,8 @@ private:
     void ResetTaskbarPos() override;
     virtual HWND GetParentHwnd() override;
 
-    //获取FluentFlyout任务栏组件右边缘相对于任务栏的水平位置，如果没有显示在开始按钮左侧则返回0
+    //获取FluentFlyout任务栏组件右边缘相对于任务栏的水平位置，如果组件未启用或不在开始按钮左侧则返回0
+    //（没有播放媒体时，FluentFlyout只隐藏内容，窗口区域仍然保留，此时返回的位置不变）
     int GetFluentFlyoutRight();
 
     HWND m_hNotify;     //任务栏通知区域的句柄
