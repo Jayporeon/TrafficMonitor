@@ -10,6 +10,14 @@
 
 - **自動貼齊 FluentFlyout**：FluentFlyout 的寬度會隨歌名改變。這個版本會讀取它實際顯示的範圍，讓 TrafficMonitor 緊貼在右側並跟著移動，空間不足時會優先避開開始按鈕。
 - **改用新版感測器元件**：LibreHardwareMonitor 從 0.9.4 更新到 0.9.6，改用 [PawnIO](https://pawnio.eu) 讀取 CPU 溫度，不再使用有安全漏洞、可能被 Windows 封鎖的 WinRing0 驅動程式。
+- **小圖示標籤**：工作列的 CPU、記憶體和 CPU 溫度可以用小圖示取代文字，占用的空間較少。圖示會跟著文字顏色、字型大小和縮放比例調整。
+- **懸浮窗開關**：可以完全停用桌面懸浮窗，只留下工作列視窗。
+
+## 下載
+
+到 [Releases](https://github.com/Jayporeon/TrafficMonitor/releases) 下載 x64 版，解壓縮整個資料夾後執行 `TrafficMonitor.exe`。
+
+要從原版 1.86 升級，先結束 TrafficMonitor，再把檔案覆蓋到原本的資料夾，設定會保留。
 
 ## 進度
 
@@ -18,15 +26,15 @@
 - [x] 自動貼齊 FluentFlyout，換歌時的寬度變化已實測
 - [x] 跟隨 FluentFlyout 時，空間不足會優先避開開始按鈕，手動偏移也受到同樣的限制
 - [x] LibreHardwareMonitor 更新到 0.9.6，AMD Ryzen 的 CPU 溫度已實測
-- [x] x64 版編譯與實際執行
+- [x] 工作列標籤改用小圖示，GDI 和 Direct2D 兩種繪圖方式都已實測
+- [x] 新增懸浮窗開關，可以完全停用桌面懸浮窗
+- [x] 在選項視窗加入跟隨 FluentFlyout 的開關
+- [x] 提供編譯好的 x64 下載檔
 
-尚未完成：
+待辦：
 
-- [ ] 從程式中移除桌面懸浮窗（目前仍保留，需要用設定隱藏，見下方）
-- [ ] 在選項視窗加入「跟隨 FluentFlyout」的開關（目前只能改 `config.ini`）
-- [ ] 測試多螢幕和 100% 以外的縮放比例
-- [ ] 測試 x86、ARM64EC 版本，以及 Intel CPU 的溫度
-- [ ] 提供編譯好的下載檔（目前需要自行編譯）
+- [ ] 測試多螢幕和其他縮放比例（需要另一台螢幕，之後補測）
+- [ ] 測試其他平台（x86、ARM64EC）和 Intel CPU（目前沒有設備）
 
 ## 使用需求
 
@@ -36,19 +44,19 @@
 
 ## 設定
 
-請先結束 TrafficMonitor 再修改 `config.ini`，否則修改會在程式結束時被覆蓋。
+在工作列的 TrafficMonitor 數字上按右鍵，開啟「選項」：
 
-| 區段 | 設定 | 說明 |
+| 位置 | 選項 | 說明 |
 | --- | --- | --- |
-| `[config]` | `show_task_bar_wnd = true` | 顯示工作列視窗 |
-| `[config]` | `hide_main_window = 1` | 隱藏桌面懸浮窗 |
-| `[task_bar]` | `task_bar_wnd_on_left = true` | 顯示在工作列左側，自動貼齊需要開啟 |
-| `[task_bar]` | `task_bar_wnd_snap = false` | 不要靠近圖示，自動貼齊需要關閉 |
-| `[task_bar]` | `follow_fluent_flyout = true` | 自動貼齊 FluentFlyout，預設開啟 |
-| `[task_bar]` | `window_offset_left = 0` | 額外的水平偏移，一般設為 0 |
-| `[task_bar]` | `show_tool_tip = false` | 關閉滑鼠提示框 |
+| 一般設定 → 顯示 | 啟用主視窗（懸浮窗） | 取消勾選後，懸浮窗完全停用，也無法從選單或系統匣圖示叫出 |
+| 工作列視窗設定 → 顯示設定 | 使用小圖示取代 CPU 和記憶體標籤 | CPU、記憶體和 CPU 溫度改用小圖示 |
+| 工作列視窗設定 → 顯示設定 | 顯示游標提示 | 取消勾選後，滑鼠移到工作列視窗時不會跳出資訊 |
+| 工作列視窗設定 → 工作列視窗 | 工作列視窗顯示在工作列的左側 | 自動貼齊 FluentFlyout 需要勾選 |
+| 工作列視窗設定 → Windows11 相關設定 | 自動緊貼 FluentFlyout 工作列元件的右側 | 預設勾選。勾選「工作列視窗靠近圖示」時無法使用 |
 
-CPU 溫度請到「選項 → 一般設定 → 硬體監控」勾選 CPU，再到 TrafficMonitor 工作列視窗的右鍵選單，在「顯示設定」勾選 CPU 溫度。CPU 和記憶體使用率也在「顯示設定」勾選，預設只顯示網速。
+CPU 溫度請到「一般設定 → 硬體監控」勾選 CPU，再到工作列視窗右鍵選單的「顯示設定」勾選 CPU 溫度。CPU 和記憶體使用率也在「顯示設定」勾選，預設只顯示網速。
+
+也可以直接修改 `config.ini`，但要先結束 TrafficMonitor，否則修改會在程式結束時被覆蓋。新增的設定是 `[config]` 的 `enable_main_window`，以及 `[task_bar]` 的 `label_use_icon` 和 `follow_fluent_flyout`。
 
 FluentFlyout 的「Fixed Widget Width」開啟時寬度固定，因此不會隨歌名移動。
 
@@ -56,7 +64,8 @@ FluentFlyout 的「Fixed Widget Width」開啟時寬度固定，因此不會隨�
 
 - 工作列圖示太多、空間不足時，會優先避開開始按鈕，可能和 FluentFlyout 部分重疊。如果開始按鈕左側連 TrafficMonitor 本身都放不下，仍會蓋到開始按鈕。
 - 沒有播放媒體且 FluentFlyout 開啟「Hide Completely When No Media Is Present」時，左側會留下空白。
-- 連按兩下系統匣圖示，仍會叫出桌面懸浮窗，之後需要再手動隱藏。
+- 新增的選項只有繁體中文、簡體中文和英文，其他語言會顯示英文。
+- 程式內的更新檢查只會檢查原版，不會通知這個 fork 的新版本。
 - 新版 LibreHardwareMonitor 不支援較舊的 AMD CPU（10h 到 16h 系列，例如 Phenom、FX）的溫度。
 
 ## 編譯
