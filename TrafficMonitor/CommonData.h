@@ -314,6 +314,7 @@ struct TaskBarSettingData : public PublicSettingData
     void ValidWindowOffsetTop();
     void ValidWindowOffsetLeft();
     bool avoid_overlap_with_widgets{ false };   //避免与右侧小组件重叠
+    bool follow_fluent_flyout{ true };      //Windows11下，任务栏窗口靠最左侧显示时，自动紧贴FluentFlyout任务栏组件的右侧
     int taskbar_left_space_win11{};         //Windows11下，任务栏小工具的宽度
     int taskbar_right_space_win11{};        //Windows11下，任务栏窗口距离任务栏右侧的宽度（仅当无法获取到任务栏TrayNotifyWnd窗口的位置时有效）
 
