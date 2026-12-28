@@ -2,9 +2,9 @@
 
 這是 [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) 的 fork，以 V1.86 為基礎，目標是**只在工作列顯示**網速、CPU、記憶體和 CPU 溫度，並和 [FluentFlyout](https://github.com/unchihugo/FluentFlyout) 的工作列媒體元件並排，不互相重疊。
 
-所有修改都在 [`feature/follow-fluentflyout`](https://github.com/Jayporeon/TrafficMonitor/tree/feature/follow-fluentflyout) 分支，`master` 沒有修改。
+所有修改都在 `master` 分支。[`upstream-master`](https://github.com/Jayporeon/TrafficMonitor/tree/upstream-master) 保留原專案的 `master`，沒有修改。
 
-> 這個分支從正式版 V1.86 開始，沒有包含原專案之後尚未正式發佈的修改，因此 GitHub 會顯示落後原專案的 `master`，這是正常的。
+> `master` 從正式版 V1.86 開始，沒有包含原專案之後尚未正式發佈的修改，因此 GitHub 會顯示落後原專案的 `master`，這是正常的。
 
 ## 和原版的差異
 
@@ -73,7 +73,7 @@ FluentFlyout 的「Fixed Widget Width」開啟時寬度固定，因此不會隨�
 需要 Visual Studio 2022 或 Build Tools 2022，並安裝「使用 C++ 的桌面開發」、MFC、C++/CLI 支援、Windows SDK 和 .NET Framework 4.7.2 目標套件。請在「Developer PowerShell for VS 2022」或「Developer Command Prompt for VS 2022」中執行：
 
 ```
-git clone -b feature/follow-fluentflyout https://github.com/Jayporeon/TrafficMonitor.git
+git clone https://github.com/Jayporeon/TrafficMonitor.git
 cd TrafficMonitor
 msbuild TrafficMonitor.sln -t:TrafficMonitor -p:Configuration=Release -p:Platform=x64
 ```
