@@ -1,3 +1,86 @@
+# TrafficMonitor：跟隨 FluentFlyout 版
+
+這是 [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) 的 fork，以 V1.86 為基礎，目標是**只在工作列顯示**網速、CPU、記憶體和 CPU 溫度，並和 [FluentFlyout](https://github.com/unchihugo/FluentFlyout) 的工作列媒體元件並排，不互相重疊。
+
+所有修改都在 [`feature/follow-fluentflyout`](https://github.com/Jayporeon/TrafficMonitor/tree/feature/follow-fluentflyout) 分支，`master` 沒有修改。
+
+> 這個分支從正式版 V1.86 開始，沒有包含原專案之後尚未正式發佈的修改，因此 GitHub 會顯示落後原專案的 `master`，這是正常的。
+
+## 和原版的差異
+
+- **自動貼齊 FluentFlyout**：FluentFlyout 的寬度會隨歌名改變。這個版本會讀取它實際顯示的範圍，讓 TrafficMonitor 緊貼在右側並跟著移動，空間不足時會優先避開開始按鈕。
+- **改用新版感測器元件**：LibreHardwareMonitor 從 0.9.4 更新到 0.9.6，改用 [PawnIO](https://pawnio.eu) 讀取 CPU 溫度，不再使用有安全漏洞、可能被 Windows 封鎖的 WinRing0 驅動程式。
+
+## 進度
+
+已完成：
+
+- [x] 自動貼齊 FluentFlyout，換歌時的寬度變化已實測
+- [x] 跟隨 FluentFlyout 時，空間不足會優先避開開始按鈕，手動偏移也受到同樣的限制
+- [x] LibreHardwareMonitor 更新到 0.9.6，AMD Ryzen 的 CPU 溫度已實測
+- [x] x64 版編譯與實際執行
+
+尚未完成：
+
+- [ ] 從程式中移除桌面懸浮窗（目前仍保留，需要用設定隱藏，見下方）
+- [ ] 在選項視窗加入「跟隨 FluentFlyout」的開關（目前只能改 `config.ini`）
+- [ ] 測試多螢幕和 100% 以外的縮放比例
+- [ ] 測試 x86、ARM64EC 版本，以及 Intel CPU 的溫度
+- [ ] 提供編譯好的下載檔（目前需要自行編譯）
+
+## 使用需求
+
+- Windows 11，工作列圖示置中
+- FluentFlyout 的 Taskbar Widget 已啟用，位置設為 Bottom Left（以 2.17.0 版測試）
+- 要顯示 CPU 溫度，需要安裝 PawnIO，並以系統管理員身分執行 TrafficMonitor
+
+## 設定
+
+請先結束 TrafficMonitor 再修改 `config.ini`，否則修改會在程式結束時被覆蓋。
+
+| 區段 | 設定 | 說明 |
+| --- | --- | --- |
+| `[config]` | `show_task_bar_wnd = true` | 顯示工作列視窗 |
+| `[config]` | `hide_main_window = 1` | 隱藏桌面懸浮窗 |
+| `[task_bar]` | `task_bar_wnd_on_left = true` | 顯示在工作列左側，自動貼齊需要開啟 |
+| `[task_bar]` | `task_bar_wnd_snap = false` | 不要靠近圖示，自動貼齊需要關閉 |
+| `[task_bar]` | `follow_fluent_flyout = true` | 自動貼齊 FluentFlyout，預設開啟 |
+| `[task_bar]` | `window_offset_left = 0` | 額外的水平偏移，一般設為 0 |
+| `[task_bar]` | `show_tool_tip = false` | 關閉滑鼠提示框 |
+
+CPU 溫度請到「選項 → 一般設定 → 硬體監控」勾選 CPU，再到 TrafficMonitor 工作列視窗的右鍵選單，在「顯示設定」勾選 CPU 溫度。CPU 和記憶體使用率也在「顯示設定」勾選，預設只顯示網速。
+
+FluentFlyout 的「Fixed Widget Width」開啟時寬度固定，因此不會隨歌名移動。
+
+## 已知限制
+
+- 工作列圖示太多、空間不足時，會優先避開開始按鈕，可能和 FluentFlyout 部分重疊。如果開始按鈕左側連 TrafficMonitor 本身都放不下，仍會蓋到開始按鈕。
+- 沒有播放媒體且 FluentFlyout 開啟「Hide Completely When No Media Is Present」時，左側會留下空白。
+- 連按兩下系統匣圖示，仍會叫出桌面懸浮窗，之後需要再手動隱藏。
+- 新版 LibreHardwareMonitor 不支援較舊的 AMD CPU（10h 到 16h 系列，例如 Phenom、FX）的溫度。
+
+## 編譯
+
+需要 Visual Studio 2022 或 Build Tools 2022，並安裝「使用 C++ 的桌面開發」、MFC、C++/CLI 支援、Windows SDK 和 .NET Framework 4.7.2 目標套件。請在「Developer PowerShell for VS 2022」或「Developer Command Prompt for VS 2022」中執行：
+
+```
+git clone -b feature/follow-fluentflyout https://github.com/Jayporeon/TrafficMonitor.git
+cd TrafficMonitor
+msbuild TrafficMonitor.sln -t:TrafficMonitor -p:Configuration=Release -p:Platform=x64
+```
+
+輸出在 `Bin\x64\Release`。使用時需要 `TrafficMonitor.exe` 和同資料夾的所有 `.dll`，可以直接覆蓋到原版 1.86 的資料夾，建議先備份。
+
+> 之後如果用原版更新覆蓋，這些修改會消失。
+
+## 授權
+
+沿用原專案的[授權條款](./LICENSE)。感測器元件的來源與授權請見 [OpenHardwareMonitorApi/LibreHardwareMonitor](./OpenHardwareMonitorApi/LibreHardwareMonitor)。
+
+---
+
+> 以下是原專案的說明。其中的下載連結都是原版，不包含這個 fork 的修改。
+
 **简体中文 | [English](./README_en-us.md)**
 
 [![Badge](https://img.shields.io/badge/link-996.icu-%23FF4D5B.svg?style=flat-square)](https://996.icu/#/en_US)
