@@ -132,7 +132,8 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Clock)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                if (name != L"Bus Speed")
+                //只统计每个核心的实际频率，LibreHardwareMonitor 0.9.6新增的有效频率和平均值不参与计算
+                if (name != L"Bus Speed" && !name->Contains(L"Effective") && !name->Contains(L"Average"))
                     m_all_cpu_clock[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
             }
         }

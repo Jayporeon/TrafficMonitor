@@ -197,7 +197,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <Reference Include="LibreHardwareMonitorLib">
-      <HintPath>LibreHardwareMonitorLib.dll</HintPath>
+      <HintPath Condition="'$(Platform)'=='Win32'">LibreHardwareMonitor\win-x86\LibreHardwareMonitorLib.dll</HintPath>
+      <HintPath Condition="'$(Platform)'!='Win32'">LibreHardwareMonitor\win-x64\LibreHardwareMonitorLib.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -225,6 +226,33 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="ReadMe.txt" />
+    <Text Include="LibreHardwareMonitor\ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="LibreHardwareMonitor\BlackSharp.Core.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\DiskInfoToolkit.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\HidSharp.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\RAMSPDToolkit-NDD.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\System.Buffers.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\System.Memory.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\System.Numerics.Vectors.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="LibreHardwareMonitor\System.Runtime.CompilerServices.Unsafe.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc" />
