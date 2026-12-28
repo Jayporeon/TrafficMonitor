@@ -33,6 +33,7 @@ public:
     void DrawBitmap(CBitmap& bitmap, CPoint start_point, CSize size, StretchMode stretch_mode = StretchMode::STRETCH);
     void DrawBitmap(UINT bitmap_id, CPoint start_point, CSize size, StretchMode stretch_mode = StretchMode::STRETCH);
     void DrawBitmap(HBITMAP hbitmap, CPoint start_point, CSize size, StretchMode stretch_mode = StretchMode::STRETCH, BYTE alpha = 255) override;
+    void DrawAlphaBitmap(HBITMAP hbitmap, CPoint start_point) override;
 
     void DrawIcon(HICON hIcon, CPoint start_point, CSize size);
 

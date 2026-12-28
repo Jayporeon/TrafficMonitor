@@ -232,6 +232,7 @@ BEGIN_MESSAGE_MAP(CGeneralSettingsDlg, CTabDlg)
     ON_CBN_SELCHANGE(IDC_SELECT_CPU_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectCpuCombo)
     ON_BN_CLICKED(IDC_PLUGIN_MANAGE_BUTTON, &CGeneralSettingsDlg::OnBnClickedPluginManageButton)
     ON_BN_CLICKED(IDC_SHOW_NOTIFY_ICON_CHECK, &CGeneralSettingsDlg::OnBnClickedShowNotifyIconCheck)
+    ON_BN_CLICKED(IDC_ENABLE_MAIN_WINDOW_CHECK, &CGeneralSettingsDlg::OnBnClickedEnableMainWindowCheck)
     ON_BN_CLICKED(IDC_SELECT_CONNECTIONS_BUTTON, &CGeneralSettingsDlg::OnBnClickedSelectConnectionsButton)
     ON_BN_CLICKED(IDC_RESET_AUTO_RUN_BUTTON, &CGeneralSettingsDlg::OnBnClickedResetAutoRunButton)
     ON_BN_CLICKED(IDC_USE_HARDWARE_MONITOR_RADIO, &CGeneralSettingsDlg::OnBnClickedUseHardwareMonitorRadio)
@@ -256,6 +257,7 @@ BOOL CGeneralSettingsDlg::OnInitDialog()
         EnableDlgCtrl(IDC_SHOW_NOTIFY_ICON_CHECK, FALSE);
     }
     CheckDlgButton(IDC_SHOW_NOTIFY_ICON_CHECK, m_data.show_notify_icon);
+    CheckDlgButton(IDC_ENABLE_MAIN_WINDOW_CHECK, m_data.enable_main_window);
 
     if (m_data.update_source == 0)
         CheckDlgButton(IDC_GITHUB_RADIO, TRUE);
@@ -775,6 +777,12 @@ void CGeneralSettingsDlg::OnBnClickedShowNotifyIconCheck()
 {
     // TODO: 在此添加控件通知处理程序代码
     m_data.show_notify_icon = (IsDlgButtonChecked(IDC_SHOW_NOTIFY_ICON_CHECK) != 0);
+}
+
+
+void CGeneralSettingsDlg::OnBnClickedEnableMainWindowCheck()
+{
+    m_data.enable_main_window = (IsDlgButtonChecked(IDC_ENABLE_MAIN_WINDOW_CHECK) != 0);
 }
 
 

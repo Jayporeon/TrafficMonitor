@@ -245,6 +245,7 @@ BEGIN_MESSAGE_MAP(CTaskBarSettingsDlg, CTabDlg)
     ON_BN_CLICKED(IDC_UNIT_BYTE_RADIO, &CTaskBarSettingsDlg::OnBnClickedUnitByteRadio)
     ON_BN_CLICKED(IDC_UNIT_BIT_RADIO, &CTaskBarSettingsDlg::OnBnClickedUnitBitRadio)
     ON_BN_CLICKED(IDC_SHOW_TOOL_TIP_CHK, &CTaskBarSettingsDlg::OnBnClickedShowToolTipChk)
+    ON_BN_CLICKED(IDC_LABEL_USE_ICON_CHECK, &CTaskBarSettingsDlg::OnBnClickedLabelUseIconCheck)
     ON_BN_CLICKED(IDC_DEFAULT_STYLE_BUTTON, &CTaskBarSettingsDlg::OnBnClickedDefaultStyleButton)
     ON_WM_DESTROY()
     ON_BN_CLICKED(IDC_BROWSE_BUTTON, &CTaskBarSettingsDlg::OnBnClickedBrowseButton)
@@ -307,6 +308,7 @@ BOOL CTaskBarSettingsDlg::OnInitDialog()
     ((CButton*)GetDlgItem(IDC_SHOW_STATUS_BAR_CHECK))->SetCheck(m_data.show_status_bar);
     ((CButton*)GetDlgItem(IDC_SEPARATE_VALUE_UNIT_CHECK))->SetCheck(m_data.separate_value_unit_with_space);
     ((CButton*)GetDlgItem(IDC_SHOW_TOOL_TIP_CHK))->SetCheck(m_data.show_tool_tip);
+    CheckDlgButton(IDC_LABEL_USE_ICON_CHECK, m_data.label_use_icon);
 
     CheckDlgButton(IDC_TASKBAR_WND_IN_SECONDARY_DISPLAY_CHECK, m_data.show_taskbar_wnd_in_secondary_display);
 
@@ -741,6 +743,12 @@ void CTaskBarSettingsDlg::OnBnClickedShowToolTipChk()
 {
     // TODO: 在此添加控件通知处理程序代码
     m_data.show_tool_tip = (((CButton*)GetDlgItem(IDC_SHOW_TOOL_TIP_CHK))->GetCheck() != 0);
+}
+
+
+void CTaskBarSettingsDlg::OnBnClickedLabelUseIconCheck()
+{
+    m_data.label_use_icon = (IsDlgButtonChecked(IDC_LABEL_USE_ICON_CHECK) != 0);
 }
 
 

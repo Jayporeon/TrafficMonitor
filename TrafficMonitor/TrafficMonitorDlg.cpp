@@ -84,6 +84,7 @@ BEGIN_MESSAGE_MAP(CTrafficMonitorDlg, CDialog)
     ON_WM_INITMENU()
     ON_COMMAND(ID_LOCK_WINDOW_POS, &CTrafficMonitorDlg::OnLockWindowPos)
     ON_WM_MOVE()
+    ON_WM_WINDOWPOSCHANGING()
     ON_MESSAGE(MY_WM_NOTIFYICON, &CTrafficMonitorDlg::OnNotifyIcon)
     ON_COMMAND(ID_SHOW_NOTIFY_ICON, &CTrafficMonitorDlg::OnShowNotifyIcon)
     ON_WM_DESTROY()
@@ -739,6 +740,7 @@ void CTrafficMonitorDlg::ApplySettings(COptionsDlg& optionsDlg)
     bool is_always_on_top_changed = (optionsDlg.m_tab1_dlg.m_data.m_always_on_top != theApp.m_main_wnd_data.m_always_on_top);
     bool is_mouse_penerate_changed = (optionsDlg.m_tab1_dlg.m_data.m_mouse_penetrate != theApp.m_main_wnd_data.m_mouse_penetrate);
     bool is_alow_out_of_border_changed = (optionsDlg.m_tab1_dlg.m_data.m_alow_out_of_border != theApp.m_main_wnd_data.m_alow_out_of_border);
+    bool is_enable_main_window_changed = (optionsDlg.m_tab3_dlg.m_data.enable_main_window != theApp.m_general_data.enable_main_window);
     bool is_show_notify_icon_changed = (optionsDlg.m_tab3_dlg.m_data.show_notify_icon != theApp.m_general_data.show_notify_icon);
     bool is_connections_hide_changed = (optionsDlg.m_tab3_dlg.m_data.connections_hide.data() != theApp.m_general_data.connections_hide.data());
     bool d2d_turned_on = (theApp.m_taskbar_data.disable_d2d && !optionsDlg.m_tab2_dlg.m_data.disable_d2d);
@@ -843,6 +845,27 @@ void CTrafficMonitorDlg::ApplySettings(COptionsDlg& optionsDlg)
     if (is_alow_out_of_border_changed)
     {
         CheckWindowPos();
+    }
+
+    if (is_enable_main_window_changed)
+    {
+        theApp.m_cfg_data.m_hide_main_window = !theApp.m_general_data.enable_main_window;
+        if (theApp.m_general_data.enable_main_window)
+        {
+            ShowWindow(SW_RESTORE);
+            SetAlwaysOnTop();
+            CheckWindowPos();
+        }
+        else
+        {
+            ShowWindow(SW_HIDE);
+            //隐藏主窗口后，如果任务栏窗口也没有显示，则必须显示通知区图标，否则无法呼出右键菜单
+            if (!theApp.m_general_data.show_notify_icon && theApp.IsForceShowNotifyIcon())
+            {
+                AddNotifyIcon();
+                theApp.m_general_data.show_notify_icon = true;
+            }
+        }
     }
 
     if (is_show_notify_icon_changed)
@@ -2234,6 +2257,12 @@ void CTrafficMonitorDlg::OnInitMenu(CMenu* pMenu)
     pMenu->CheckMenuItem(ID_SHOW_MAIN_WND, MF_BYCOMMAND | (!theApp.m_cfg_data.m_hide_main_window ? MF_CHECKED : MF_UNCHECKED));
     pMenu->CheckMenuItem(ID_ALOW_OUT_OF_BORDER, MF_BYCOMMAND | (theApp.m_main_wnd_data.m_alow_out_of_border ? MF_CHECKED : MF_UNCHECKED));
 
+    //禁用了主窗口时，禁用仅和主窗口有关的菜单项
+    const UINT main_window_menu_state = MF_BYCOMMAND | (theApp.m_general_data.enable_main_window ? MF_ENABLED : MF_GRAYED);
+    for (UINT id : { ID_ALWAYS_ON_TOP, ID_MOUSE_PENETRATE, ID_LOCK_WINDOW_POS, ID_SHOW_CPU_MEMORY, ID_SHOW_MAIN_WND, ID_CHANGE_SKIN, ID_ALOW_OUT_OF_BORDER,
+        ID_TRANSPARENCY_100, ID_TRANSPARENCY_80, ID_TRANSPARENCY_60, ID_TRANSPARENCY_40 })
+        pMenu->EnableMenuItem(id, main_window_menu_state);
+
     //设置“选择连接”子菜单项中各单选项的选择状态
     SetConnectionMenuState(theApp.m_main_menu.GetSubMenu(0)->GetSubMenu(0));
     SetConnectionMenuState(theApp.m_main_menu_plugin.GetSubMenu(0)->GetSubMenu(0));
@@ -2390,7 +2419,7 @@ afx_msg LRESULT CTrafficMonitorDlg::OnNotifyIcon(WPARAM wParam, LPARAM lParam)
         {
             ::SetForegroundWindow(handle);
         }
-        else        //没有打开的对话框时，则显示主窗口
+        else if (theApp.m_general_data.enable_main_window)        //没有打开的对话框时，则显示主窗口
         {
             ShowWindow(SW_RESTORE);
             theApp.m_cfg_data.m_hide_main_window = false;
@@ -2568,9 +2597,23 @@ LRESULT CTrafficMonitorDlg::OnTaskBarCreated(WPARAM wParam, LPARAM lParam)
 }
 
 
+void CTrafficMonitorDlg::OnWindowPosChanging(WINDOWPOS* lpwndpos)
+{
+    CDialog::OnWindowPosChanging(lpwndpos);
+
+    //禁用了主窗口时，阻止主窗口以任何方式显示
+    //程序刚启动时除外：此时窗口是完全透明的，并会在1秒后隐藏。如果在这里阻止显示，窗口隐藏时就不会释放键盘焦点
+    if (!m_first_start && !theApp.m_general_data.enable_main_window)
+        lpwndpos->flags &= ~SWP_SHOWWINDOW;
+}
+
+
 void CTrafficMonitorDlg::OnShowMainWnd()
 {
     // TODO: 在此添加命令处理程序代码
+    if (!theApp.m_general_data.enable_main_window)      //禁用了主窗口时不允许显示
+        return;
+
     if (!theApp.m_cfg_data.m_hide_main_window)
     {
         ShowWindow(SW_HIDE);

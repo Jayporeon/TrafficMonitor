@@ -1962,6 +1962,24 @@ void CTaskBarDlgDrawCommon::DrawBitmap(HBITMAP hbitmap, CPoint start_point, CSiz
     m_p_device_context->DrawBitmap(p_d2d1_bitmap.Get(), draw_rect_f, opacity);
 }
 
+void CTaskBarDlgDrawCommon::DrawAlphaBitmap(HBITMAP hbitmap, CPoint start_point)
+{
+    DIBSECTION dib{};
+    if (::GetObject(hbitmap, sizeof(dib), &dib) != sizeof(dib) || dib.dsBm.bmBits == nullptr || dib.dsBm.bmBitsPixel != 32)
+        return;
+
+    D2D1_BITMAP_PROPERTIES properties{};
+    properties.pixelFormat.format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    properties.pixelFormat.alphaMode = D2D1_ALPHA_MODE_PREMULTIPLIED;
+    properties.dpiX = CTaskBarDlgDrawCommonWindowSupport::DEFAULT_DPI;
+    properties.dpiY = CTaskBarDlgDrawCommonWindowSupport::DEFAULT_DPI;
+    const D2D1_SIZE_U size{ static_cast<UINT32>(dib.dsBm.bmWidth), static_cast<UINT32>(dib.dsBm.bmHeight) };
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> p_bitmap;
+    if (FAILED(m_p_device_context->CreateBitmap(size, dib.dsBm.bmBits, dib.dsBm.bmWidthBytes, properties, &p_bitmap)))
+        return;
+    m_p_device_context->DrawBitmap(p_bitmap.Get(), Convert(CRect(start_point, CSize(dib.dsBm.bmWidth, dib.dsBm.bmHeight))));
+}
+
 CTaskBarDlgDrawBuffer::CTaskBarDlgDrawBuffer(
     CTaskBarDlgDrawCommonWindowSupport& taskbar_dlg_draw_common_window_support,
     CD2D1DeviceContextWindowSupport& ref_d2d1_device_context_support,

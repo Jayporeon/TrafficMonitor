@@ -44,6 +44,9 @@ public:
     // （注意：当stretch_mode设置为StretchMode::FILL（填充）时，会设置绘图剪辑区域，如果之后需要绘制其他图形，
     // 需要重新设置绘图剪辑区域，否则图片外的区域会无法绘制）
     virtual void DrawBitmap(HBITMAP hbitmap, CPoint start_point, CSize size, StretchMode stretch_mode = StretchMode::STRETCH, BYTE alpha = 255) = 0;
+    // 按原始大小绘制一个32位预乘Alpha的DIB位图（必须由CreateDIBSection创建，且为自上而下）
+    // 目前仅支持任务栏窗口使用的绘图类
+    virtual void DrawAlphaBitmap(HBITMAP hbitmap, CPoint start_point) {}
     virtual ~IDrawCommon() = default;
 
     //获取绘图上下文句柄。仅在GDI或GDI+时有效

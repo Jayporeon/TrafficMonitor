@@ -30,10 +30,12 @@ protected:
     virtual bool InitializeControls() override;
 
     void EnableDlgCtrl(UINT id, bool enable);
+    void UpdateFollowFluentFlyoutState();   //设置“紧贴FluentFlyout”复选框的启用状态
 
 	DECLARE_MESSAGE_MAP()
 public:
     virtual BOOL OnInitDialog();
     virtual void OnOK();
     afx_msg void OnBnClickedRestoreDefaultButton();
+    afx_msg void OnBnClickedTaskbarWndSnapCheck();
 };

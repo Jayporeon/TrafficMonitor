@@ -50,6 +50,9 @@ BOOL CAppAlreadyRuningDlg::OnInitDialog()
     // TODO:  在此添加额外的初始化
     SetIcon(AfxGetApp()->LoadIcon(IDR_MAINFRAME), FALSE);
 
+    //禁用了主窗口时，不能显示主窗口
+    GetDlgItem(IDC_SHOW_HIDE_MAIN_WINDOW_BUTTON)->EnableWindow(theApp.m_general_data.enable_main_window);
+
     return TRUE;  // return TRUE unless you set the focus to a control
                   // 异常: OCX 属性页应返回 FALSE
 }

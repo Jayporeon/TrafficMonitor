@@ -111,6 +111,9 @@ void CTrafficMonitorApp::LoadConfig()
     m_cfg_data.m_auto_select = ini.GetBool(_T("connection"), _T("auto_select"), true);
     m_cfg_data.m_select_all = ini.GetBool(_T("connection"), _T("select_all"), false);
     m_cfg_data.m_hide_main_window = ini.GetBool(_T("config"), _T("hide_main_window"), false);
+    m_general_data.enable_main_window = ini.GetBool(L"config", L"enable_main_window", true);
+    if (!m_general_data.enable_main_window)     //禁用了主窗口时，主窗口始终隐藏
+        m_cfg_data.m_hide_main_window = true;
     m_cfg_data.m_connection_name = CCommon::UnicodeToStr(ini.GetString(L"connection", L"connection_name", L"").c_str());
     m_cfg_data.m_skin_name = ini.GetString(_T("config"), _T("skin_selected"), _T(""));
     if (m_cfg_data.m_skin_name.substr(0, 8) == L".\\skins\\")       //如果读取到的皮肤名称前面有".\\skins\\"，则把它删除。（用于和前一个版本保持兼容性）
@@ -247,6 +250,7 @@ void CTrafficMonitorApp::LoadConfig()
     m_taskbar_data.ValidWindowOffsetTop();
     m_taskbar_data.ValidWindowOffsetLeft();
     m_taskbar_data.avoid_overlap_with_widgets = ini.GetBool(_T("task_bar"), _T("avoid_overlap_with_widgets"), false);
+    m_taskbar_data.label_use_icon = ini.GetBool(L"task_bar", L"label_use_icon", false);
     m_taskbar_data.follow_fluent_flyout = ini.GetBool(L"task_bar", L"follow_fluent_flyout", true);
     m_taskbar_data.taskbar_left_space_win11 = ini.GetInt(L"task_bar", L"taskbar_left_space_win11", 160);
     m_taskbar_data.taskbar_right_space_win11 = ini.GetInt(L"task_bar", L"taskbar_right_space_win11", 280);
@@ -329,6 +333,7 @@ void CTrafficMonitorApp::SaveConfig()
     //ini.SaveMainWndColors(L"config", L"text_color", m_main_wnd_data.text_colors);
     //ini.WriteBool(_T("config"), _T("specify_each_item_color"), m_main_wnd_data.specify_each_item_color);
     ini.WriteInt(L"config", L"hide_main_window", m_cfg_data.m_hide_main_window);
+    ini.WriteBool(L"config", L"enable_main_window", m_general_data.enable_main_window);
     ini.WriteString(L"connection", L"connection_name", CCommon::StrToUnicode(m_cfg_data.m_connection_name.c_str()));
     ini.WriteString(_T("config"), _T("skin_selected"), m_cfg_data.m_skin_name.c_str());
 
@@ -413,6 +418,7 @@ void CTrafficMonitorApp::SaveConfig()
     ini.WriteInt(L"task_bar", L"window_offset_top", m_taskbar_data.window_offset_top);
     ini.WriteInt(L"task_bar", L"window_offset_left", m_taskbar_data.window_offset_left);
     ini.WriteBool(L"task_bar", L"avoid_overlap_with_widgets", m_taskbar_data.avoid_overlap_with_widgets);
+    ini.WriteBool(L"task_bar", L"label_use_icon", m_taskbar_data.label_use_icon);
     ini.WriteBool(L"task_bar", L"follow_fluent_flyout", m_taskbar_data.follow_fluent_flyout);
     ini.WriteInt(L"task_bar", L"taskbar_left_space_win11", m_taskbar_data.taskbar_left_space_win11);
     ini.WriteInt(L"task_bar", L"taskbar_right_space_win11", m_taskbar_data.taskbar_right_space_win11);

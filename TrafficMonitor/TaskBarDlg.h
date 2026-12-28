@@ -8,6 +8,7 @@
 #include "CommonData.h"
 #include "TaskbarItemOrderHelper.h"
 #include "SupportedRenderEnums.h"
+#include "TaskbarLabelIcon.h"
 #include <list>
 
 // CTaskBarDlg 对话框
@@ -150,6 +151,7 @@ protected:
     bool m_is_width_changed{ false };
 
     UINT m_taskbar_dpi{};//TaskBarDlg自身专用dpi
+    CTaskbarLabelIcon m_label_icon;     //标签图标
 
     CFont m_font;			//字体
 
@@ -199,6 +201,8 @@ public:
     bool IsTasksbarOnTopOrBottom() const { return m_taskbar_on_top_or_bottom; }
 
     static bool IsItemShow(DisplayItem item);
+    bool IsLabelIconShown(DisplayItem item) const;      //指定项目的标签是否显示为图标
+    int GetLabelIconSize() const;       //标签图标的大小（像素）
     static bool IsShowCpuMemory();
     static bool IsShowNetSpeed();
 

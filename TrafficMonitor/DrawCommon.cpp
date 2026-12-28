@@ -94,6 +94,20 @@ void CDrawCommon::DrawBitmap(HBITMAP hbitmap, CPoint start_point, CSize size, St
     bitmap.Detach();
 }
 
+void CDrawCommon::DrawAlphaBitmap(HBITMAP hbitmap, CPoint start_point)
+{
+    BITMAP bitmap{};
+    if (::GetObject(hbitmap, sizeof(bitmap), &bitmap) == 0)
+        return;
+    CDC memDC;
+    memDC.CreateCompatibleDC(m_pDC);
+    HGDIOBJ old_bitmap = ::SelectObject(memDC, hbitmap);
+    BLENDFUNCTION blend{ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
+    ::GdiAlphaBlend(m_pDC->GetSafeHdc(), start_point.x, start_point.y, bitmap.bmWidth, bitmap.bmHeight,
+        memDC, 0, 0, bitmap.bmWidth, bitmap.bmHeight, blend);
+    ::SelectObject(memDC, old_bitmap);
+}
+
 void CDrawCommon::DrawIcon(HICON hIcon, CPoint start_point, CSize size)
 {
     if (m_pDC->GetSafeHdc() == NULL)

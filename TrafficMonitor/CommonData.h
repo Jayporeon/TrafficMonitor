@@ -314,6 +314,7 @@ struct TaskBarSettingData : public PublicSettingData
     void ValidWindowOffsetTop();
     void ValidWindowOffsetLeft();
     bool avoid_overlap_with_widgets{ false };   //避免与右侧小组件重叠
+    bool label_use_icon{ false };           //CPU利用率、内存利用率和CPU温度的标签使用图标代替文本
     bool follow_fluent_flyout{ true };      //Windows11下，任务栏窗口靠最左侧显示时，自动紧贴FluentFlyout任务栏组件的右侧
     int taskbar_left_space_win11{};         //Windows11下，任务栏小工具的宽度
     int taskbar_right_space_win11{};        //Windows11下，任务栏窗口距离任务栏右侧的宽度（仅当无法获取到任务栏TrayNotifyWnd窗口的位置时有效）
@@ -339,6 +340,7 @@ struct GeneralSettingData
     int update_source{};                    //更新源。0: GitHub; 1: Gitee
     bool auto_run{ false };
     bool show_notify_icon{ true };    //显示通知区域图标
+    bool enable_main_window{ true };  //启用主窗口（悬浮窗），如果为false，则主窗口始终隐藏，且无法通过任何方式显示
 //通知消息
     bool traffic_tip_enable{ false };       //是否启用流量超出时提示
     int traffic_tip_value;                  //要提示的流量临界值

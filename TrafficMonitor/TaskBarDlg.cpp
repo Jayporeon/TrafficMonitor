@@ -364,7 +364,18 @@ void CTaskBarDlg::DrawDisplayItem(IDrawCommon& drawer, DisplayItem type, CRect r
     }
 
     //绘制标签
-    if (label_width > 0)
+    if (IsLabelIconShown(type))
+    {
+        const int icon_size = GetLabelIconSize();
+        CPoint icon_pos{ rect_label.left, rect_label.top + (rect_label.Height() - icon_size) / 2 };
+        if (vertical)
+            icon_pos.x += (rect_label.Width() - icon_size) / 2;
+        icon_pos.y = max(0, min(static_cast<int>(icon_pos.y), m_window_height - icon_size));   //垂直间距较大时，确保图标不超出窗口
+        HBITMAP icon = m_label_icon.GetIcon(type, icon_size, label_color);
+        if (icon != nullptr)
+            drawer.DrawAlphaBitmap(icon, icon_pos);
+    }
+    else if (label_width > 0)
     {
         wstring str_label = theApp.m_taskbar_data.disp_str.GetConst(type);
         drawer.DrawWindowText(rect_label, str_label.c_str(), label_color, (vertical ? IDrawCommon::Alignment::CENTER : IDrawCommon::Alignment::LEFT));
@@ -849,7 +860,10 @@ void CTaskBarDlg::CalculateWindowSize()
         else
         {
             //标签宽度
-            item_widths[*iter].label_width = m_pDC->GetTextExtent(theApp.m_taskbar_data.disp_str.GetConst(*iter).c_str()).cx;
+            if (IsLabelIconShown(iter->ItemType()))
+                item_widths[*iter].label_width = GetLabelIconSize() + DPI(4);
+            else
+                item_widths[*iter].label_width = m_pDC->GetTextExtent(theApp.m_taskbar_data.disp_str.GetConst(*iter).c_str()).cx;
             //数值宽度
             CString sample_str = iter->GetItemValueSampleText(false);
             item_widths[*iter].value_width = m_pDC->GetTextExtent(sample_str).cx;
@@ -953,6 +967,18 @@ void CTaskBarDlg::UpdateToolTips()
 bool CTaskBarDlg::IsItemShow(DisplayItem item)
 {
     return (theApp.m_taskbar_data.display_item.Contains(item));
+}
+
+bool CTaskBarDlg::IsLabelIconShown(DisplayItem item) const
+{
+    return theApp.m_taskbar_data.label_use_icon && CTaskbarLabelIcon::HasIcon(item);
+}
+
+int CTaskBarDlg::GetLabelIconSize() const
+{
+    //字体大小为9时图标大小为14像素，并随字体大小变化，但不超过一行的高度
+    const int size = DPI(14) * theApp.m_taskbar_data.font.size / 9;
+    return max(DPI(8), min(size, DPI(16)));
 }
 
 bool CTaskBarDlg::IsShowCpuMemory()
@@ -1110,6 +1136,7 @@ void CTaskBarDlg::OnInitMenu(CMenu* pMenu)
 
     // TODO: 在此处添加消息处理程序代码
     pMenu->CheckMenuItem(ID_SHOW_MAIN_WND, MF_BYCOMMAND | (!theApp.m_cfg_data.m_hide_main_window ? MF_CHECKED : MF_UNCHECKED));
+    pMenu->EnableMenuItem(ID_SHOW_MAIN_WND, MF_BYCOMMAND | (theApp.m_general_data.enable_main_window ? MF_ENABLED : MF_GRAYED));
 
     pMenu->EnableMenuItem(ID_SELECT_ALL_CONNECTION, MF_BYCOMMAND | (theApp.m_general_data.show_all_interface ? MF_GRAYED : MF_ENABLED));
     pMenu->EnableMenuItem(ID_CHECK_UPDATE, MF_BYCOMMAND | (theApp.IsCheckingForUpdate() ? MF_GRAYED : MF_ENABLED));

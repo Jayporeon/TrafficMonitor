@@ -102,6 +102,7 @@ public:
     afx_msg void OnCbnSelchangeSelectCpuCombo();
     afx_msg void OnBnClickedPluginManageButton();
     afx_msg void OnBnClickedShowNotifyIconCheck();
+    afx_msg void OnBnClickedEnableMainWindowCheck();
     afx_msg void OnBnClickedSelectConnectionsButton();
     afx_msg void OnBnClickedResetAutoRunButton();
     afx_msg void OnEnChangeMonitorSpanEdit();

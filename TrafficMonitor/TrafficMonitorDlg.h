@@ -225,6 +225,7 @@ public:
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnLockWindowPos();
     afx_msg void OnMove(int x, int y);
+    afx_msg void OnWindowPosChanging(WINDOWPOS* lpwndpos);
 protected:
     afx_msg LRESULT OnNotifyIcon(WPARAM wParam, LPARAM lParam);
 public:
